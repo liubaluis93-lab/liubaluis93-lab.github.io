@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elelé · Prueba</title>
+<style>
+  body{margin:0;font-family:system-ui,Roboto,Arial,sans-serif;background:#f5f6f8;color:#073064}
+  header{background:#073064;color:#fff;padding:18px 16px;border-bottom:4px solid #F2A900}
+  header h1{margin:0;font-size:22px}
+  header p{margin:4px 0 0;font-size:14px;opacity:.85}
+  main{padding:16px;max-width:520px;margin:auto}
+  .ok{background:#e7f6ec;border:1px solid #2e9d58;color:#1d6b3a;border-radius:10px;padding:14px;font-size:16px;margin-bottom:16px}
+  .item{background:#fff;border-radius:10px;padding:12px 14px;margin:8px 0;display:flex;justify-content:space-between;align-items:center;box-shadow:0 1px 2px #0001}
+  .item b{font-size:15px}
+  .item span{font-size:14px;color:#555}
+  .qty{display:flex;gap:8px;align-items:center}
+  .qty button{width:34px;height:34px;border-radius:50%;border:none;background:#073064;color:#fff;font-size:18px}
+  .send{width:100%;margin-top:16px;padding:14px;border:none;border-radius:10px;background:#F2A900;color:#073064;font-size:17px;font-weight:700}
+  .info{font-size:13px;color:#555;margin-top:18px;line-height:1.5}
+  footer{text-align:center;font-size:13px;color:#777;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="neg">Página de prueba</h1>
+  <p>Elelé, de los creadores de LLM Gestión</p>
+</header>
+<main>
+  <div class="ok">✅ Si ves esto, la página abre desde tu conexión.</div>
+  <div id="lista"></div>
+  <button class="send" id="enviar">Probar envío por WhatsApp</button>
+  <div class="info" id="info"></div>
+</main>
+<footer>Prueba técnica · no es un negocio real</footer>
+<script>
+// Menú de prueba. Si el enlace trae "#m=..." se usa el menú que viene dentro del enlace.
+var menu = {n:"Página de prueba", w:"", p:[["Churro relleno",250],["Mini churro",150],["Batido",300]]};
+var desdeEnlace = false;
+try {
+  var h = location.hash;
+  if (h.indexOf("#m=") === 0) {
+    var txt = decodeURIComponent(escape(atob(h.slice(3).replace(/-/g,"+").replace(/_/g,"/"))));
+    menu = JSON.parse(txt); desdeEnlace = true;
+  }
+} catch(e) {}
+document.getElementById("neg").textContent = menu.n;
+var cant = menu.p.map(function(){return 0});
+var lista = document.getElementById("lista");
+menu.p.forEach(function(p,i){
+  var d = document.createElement("div"); d.className="item";
+  var t = document.createElement("div");
+  var b = document.createElement("b"); b.textContent = p[0];
+  var s = document.createElement("span"); s.textContent = " " + p[1] + " CUP";
+  t.appendChild(b); t.appendChild(s);
+  var q = document.createElement("div"); q.className="qty";
+  var menos = document.createElement("button"); menos.textContent="−";
+  var num = document.createElement("span"); num.textContent="0";
+  var mas = document.createElement("button"); mas.textContent="+";
+  menos.addEventListener("click",function(){if(cant[i]>0){cant[i]--;num.textContent=cant[i];}});
+  mas.addEventListener("click",function(){cant[i]++;num.textContent=cant[i];});
+  q.appendChild(menos); q.appendChild(num); q.appendChild(mas);
+  d.appendChild(t); d.appendChild(q); lista.appendChild(d);
+});
+document.getElementById("info").textContent = desdeEnlace
+  ? "Este menú llegó dentro del enlace (así funcionaría la fase 1)."
+  : "Menú de ejemplo. El botón abre WhatsApp con un pedido de prueba; no hace falta enviarlo.";
+document.getElementById("enviar").addEventListener("click",function(){
+  var lineas = ["#ELELE1 (PRUEBA)", "Negocio: " + menu.n]; var total = 0;
+  menu.p.forEach(function(p,i){ if(cant[i]>0){ lineas.push(cant[i]+" x "+p[0]+" ("+p[1]+")"); total += cant[i]*p[1]; }});
+  if (total === 0) { lineas.push("1 x " + menu.p[0][0] + " (" + menu.p[0][1] + ")"); total = menu.p[0][1]; }
+  lineas.push("Total: " + total + " CUP");
+  var num = (menu.w || "").replace(/\D/g,"");
+  if (num && num.length === 8) num = "53" + num;
+  location.href = "https://wa.me/" + num + "?text=" + encodeURIComponent(lineas.join("\n"));
+});
+</script>
+</body>
+</html>
